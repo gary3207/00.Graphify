@@ -2,10 +2,12 @@
 import importlib
 import importlib.util
 import json
+import os
 import shutil
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 
@@ -248,6 +250,12 @@ class PluginTests(unittest.TestCase):
                 service.sync(restored, project=project, home=home)
             self.assertEqual(index.read_text(), 'edited generated index')
 
+    def test_bundled_skills_support_every_plugin_platform(self):
+        root = Path(__file__).parent
+        plugin = next(l for l in (root / 'plugin.yaml').read_text().splitlines() if l.startswith('platforms:'))
+        for skill in root.glob('skills/*/SKILL.md'):
+            self.assertIn(plugin + '\n', skill.read_text(encoding='utf-8'), skill)
+
     def test_plugin_registration_is_read_only_and_guidance_uses_configuration(self):
         entry = Path(__file__).parent / '__init__.py'
         self.assertTrue(entry.is_file(), 'Plugin entrypoint is missing')
@@ -269,7 +277,9 @@ class PluginTests(unittest.TestCase):
             vault = Path(tmp) / 'Vault'
             vault.mkdir()
             ctx.values.update(vault_path=str(vault), graphify_folder='Nested/Graphify')
-            text = ctx.registrations['prompt']({})
+            # isolate from this machine's real destination.json
+            with unittest.mock.patch.dict(os.environ, {'HERMES_HOME': str(Path(tmp) / 'home')}):
+                text = ctx.registrations['prompt']({})
             self.assertIn(str(vault / 'Nested/Graphify/00_Index.md'), text)
             self.assertFalse((vault / 'Nested').exists())
 

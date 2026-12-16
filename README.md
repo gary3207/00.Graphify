@@ -1,6 +1,6 @@
-# Hermes_Plugin_00.Graphify
+# 00.Graphify
 
-Source distribution of the `graphify-context` Hermes plugin, version **0.2.3**.
+Source distribution of the `graphify-context` Hermes plugin, version **0.2.4**.
 It connects project code graphs and a namespace-preserving global graph to an
 Obsidian Vault. Obsidian does not need to be running. The initial source boundary
 is each project's `source/` directory; arbitrary `src/` or `lib/` layouts are not
@@ -24,7 +24,7 @@ may be sensitive: keep the Vault and generated graphs private.
 
 ## Native install from GitHub
 
-Repository: `gary3207/Hermes_Plugin_00.Graphify` (**PUBLIC**).
+Repository: `gary3207/00.Graphify` (**PUBLIC**).
 The public source does not require private-repository credentials. If installing
 from a private fork, authenticate outside chat through your local Git credential
 manager or GitHub CLI; never paste passwords or tokens into commands or the package.
@@ -35,7 +35,7 @@ reviewed publication commit. Do not use a branch name, abbreviated SHA, or the
 literal placeholder. From the intended active Hermes Profile:
 
 ```text
-hermes plugins install gary3207/Hermes_Plugin_00.Graphify/source --ref <40-character-commit-SHA> --no-enable
+hermes plugins install gary3207/00.Graphify/source --ref <40-character-commit-SHA> --no-enable
 hermes plugins enable graphify-context --no-allow-tool-override
 hermes graphify setup --vault "C:/Notes/MyVault" --folder "Graphify"
 hermes graphify status
@@ -229,7 +229,7 @@ Actual native installation smoke checks, in disposable Hermes homes:
 
 ```text
 python source/verify_install.py --package "<extracted-package-root>"
-python source/verify_install.py --package "<source-checkout-root>" --repository gary3207/Hermes_Plugin_00.Graphify/source --ref <40-character-commit-SHA>
+python source/verify_install.py --package "<source-checkout-root>" --repository gary3207/00.Graphify/source --ref <40-character-commit-SHA>
 ```
 
 The Git mode uses the repository's existing access requirements. These checks cover

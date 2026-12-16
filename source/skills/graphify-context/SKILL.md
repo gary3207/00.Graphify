@@ -3,7 +3,7 @@ name: graphify-context
 description: Use when changing code. Find reuse and impact first.
 version: 0.2.2
 license: MIT
-platforms: [windows]
+platforms: [windows, macos]
 ---
 
 # Graphify code context
@@ -20,9 +20,9 @@ This Plugin is current-Profile-only. No scheduler, watcher, automatic Profile de
 
 - If freshness is uncertain, run `hermes graphify sync --project "<actual-project-root>"` once before substantive work.
 - Budget the enclosing invocation for scan, staging, extraction, final verification and global publication. Resolve the configured project extraction limit first; never wrap a 600-second extractor in a fixed 90/360-second command. Use tracked background execution when the whole budget exceeds the tool's foreground ceiling, and read its completion instead of starting a duplicate writer.
-- Search all projects for existing equivalents: `hermes graphify query "<feature>"`.
-- Trace the real project: `hermes graphify explain "<symbol>" --project "<actual-project-root>"` and `hermes graphify affected "<symbol>" --project "<actual-project-root>"`.
-- Read relevant original definitions and ALL callers. Similar names are candidates, not equivalent behavior; AST extraction can miss dynamic dependencies.
+- Before changing a symbol: `hermes graphify affected --project "<actual-project-root>" "<symbol>"` (transitive impact, depth 2) and `hermes graphify explain --project "<actual-project-root>" "<symbol>"` (direct connections). Both are small and precise.
+- Confirm callers with original source search (`rg`): the graph misses references passed by value (e.g. a function used as a default argument), dynamic dispatch and string imports. For direct callers of a known name, `rg` alone is cheaper.
+- Use `hermes graphify query "<feature>"` only to look for reusable equivalents by concept. Output is fuzzy and budget-truncated (~1200 tokens); treat hits as candidates. Similar names are not equivalent behavior.
 - Reuse existing code, make the smallest appropriate change and run real tests.
 - After source changes refresh only that project with `hermes graphify sync --project "<actual-project-root>"`. No commit/stash/clean requirement.
 - Update Architecture/Reuse only for verified contracts or reusable behavior. Keep user-authored notes, decisions and evidence separate from generated indexes.

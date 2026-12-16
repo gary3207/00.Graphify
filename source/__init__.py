@@ -64,7 +64,7 @@ def guidance(ctx, info):
     except (ValueError, OSError):
         return prefix + '미설정: graphify-context:setup Skill로 Vault·상대 폴더를 설정한다. 임의 Vault를 만들지 않는다.\n'
     return (prefix + '등록부: ' + str(service.Path(cfg['vault']) / '00_Index.md') + '\n'
-            '전체 그래프에서 재사용 후보를 찾고 프로젝트 그래프·원본 코드의 모든 호출자를 확인한다.\n'
+            '수정 전 hermes graphify affected/explain --project <루트> <심볼>로 영향 범위를 보고, 호출자는 rg로 원본 확인(기본값·동적 참조 누락 가능). query는 개념 기반 재사용 후보 탐색에만.\n'
             '작업 후 hermes graphify sync --project <실제 프로젝트 루트>.\n'
             '실패·stale·잠금 충돌이면 원본 검색·테스트로 계속한다. 편집 차단·commit/stash 요구 없음.\n'
             '다른 Profile 자동 배포·스케줄 없음. 원격 호스트는 별도 수동 설치한다.\n')

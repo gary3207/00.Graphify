@@ -141,7 +141,7 @@ def setup(ctx, vault, folder, *, home=None, install_graphify=False):
         result = ops.run(cfg, discovery_only=True)
         workflow = ('---\ngenerated: true\n---\n\n# Agent Workflow\n\n'
                     'Load graphify-context:graphify-context before code work.\n'
-                    'Use hermes graphify query, explain and affected; verify original callers.\n'
+                    'Before edits use hermes graphify affected/explain --project; confirm callers with rg. query only for reuse.\n'
                     'After changes: hermes graphify sync --project <actual-project-root>.\n'
                     'Graph failure is advisory: continue source search and tests.\n'
                     'No Profile deployment, scheduler, watcher or LLM extraction.\n')
