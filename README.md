@@ -1,5 +1,7 @@
 # 00.Graphify
 
+English | [한국어](README.ko.md)
+
 Source distribution of the `graphify-context` Hermes plugin, version **0.2.4**.
 It connects project code graphs and a namespace-preserving global graph to an
 Obsidian Vault. Obsidian does not need to be running. The initial source boundary
@@ -88,6 +90,9 @@ hermes graphify explain "build" --project "C:/Projects/Example"
 hermes graphify affected "build" --project "C:/Projects/Example"
 ```
 
+macOS paths use the same commands, for example
+`--vault "/Users/me/Notes/MyVault"` and `--project "/Users/me/Projects/Example"`.
+
 `status` without setup reports an unset configuration; it must not invent a Vault.
 `query` defaults to the integrated graph; `--project` scopes it to one project.
 `explain` and `affected` require the project root. `discover` identifies projects;
@@ -102,6 +107,23 @@ markers protect existing records: user-authored edits are preserved and ownershi
 conflicts must be resolved explicitly, not erased. Back up the Vault separately.
 Disable with `hermes plugins disable graphify-context`; this does not constitute
 permission to delete the Vault or private runtime state.
+
+## Recommended agent workflow
+
+The bundled skill and session guidance steer agents to the cheapest command that
+answers the question. Measured on a real project (output size per call):
+
+| Question | Use | Why |
+|---|---|---|
+| What breaks if I change this symbol? | `affected --project <root> <symbol>` | Transitive callers (depth 2) in ~0.6 KB; a manual grep chain was ~2.7x larger and mixed in same-name functions |
+| What does this symbol connect to? | `explain --project <root> <symbol>` | Direct edges with source lines, ~0.6 KB |
+| Who calls a known name? | `rg` on the original source | Smaller than any graph command and complete |
+| Is there existing code that does X? | `query "<concept>"` | Concept search across all projects; fuzzy and truncated at ~1,200 tokens, so treat hits as candidates |
+
+Always confirm callers in the original source. The graph misses references
+passed by value (for example a function used as a default argument), dynamic
+dispatch and string imports. After changing code, run
+`sync --project <root>` for that project only.
 
 The configured destination is bound in Profile-local runtime data. Changing either
 input to point at a different root is refused until a separately approved migration;
@@ -139,6 +161,26 @@ For example, use the supported configuration command in the intended Profile:
 ```text
 hermes config set plugins.entries.graphify-context.settings.extract_timeout_seconds 600
 ```
+
+Exclusions use the same command with a JSON mapping (project IDs come from
+`<Graphify folder>/00_Index.md`):
+
+```text
+hermes config set plugins.entries.graphify-context.settings.source_exclusions '{"p_0123abcd": ["third_party/UpstreamClone", "local-ai/.venv-*"]}'
+hermes config get plugins.entries.graphify-context.settings.source_exclusions
+```
+
+Patterns are matched with `fnmatchcase` against each directory's path relative to
+`source/`; `*` also crosses `/`, so `*/test-sandboxes` matches at any depth.
+Built-in skips are `.git`, `.venv`, `venv`, `node_modules`, `vendor`,
+`__pycache__`, `.graphify-cache`, `test-work`, `runtime`, `cache`, `dist` and
+`build`; differently named environments such as `.venv-tools` need an explicit
+rule. Good candidates are unmodified upstream clones (check
+`git -C <dir> status` and `git -C <dir> log @{u}..HEAD`), virtual environments,
+downloaded model repositories and test scratch folders. Run
+`sync --project <root>` afterwards; the global graph is rebuilt from the new
+project graph. A single vendored clone can otherwise dominate the global graph
+and push real reuse candidates out of `query` results.
 
 Read project IDs from the configured index/project notes. Exclusions are opt-in:
 confirm the producer of a generated copy before adding a directory pattern. Keep
@@ -254,7 +296,7 @@ python -B source/build_package.py
 
 The stdlib builder uses only its literal `ALLOWLIST`. It copies that payload into
 `source/release-repo/` and emits `Hermes_Plugin_Graphify.zip` at the project root.
-Both contain `README.md`, `LICENSE`, `.gitignore`, `.gitattributes`, the production
+Both contain `README.md`, `README.ko.md`, `LICENSE`, `.gitignore`, `.gitattributes`, the production
 files directly under `source/`, the two bundled skills, builder and offline tests.
 No recursive project-source copy is used. Missing allowlisted files stop the build.
 
@@ -272,6 +314,19 @@ contents of the allowlisted code/tests/docs before committing or releasing.
 The builder performs no commit, push, GitHub repository creation, permission change,
 installation or live-environment mutation. Publication and commit-SHA
 selection are separate authorized maintainer steps.
+
+## Changes
+
+### 0.2.4
+- Bundled skills declare `platforms: [windows, macos]`, matching `plugin.yaml`;
+  before this they could not be loaded on macOS. A test now keeps the two in sync.
+- Session guidance, the skill workflow and `10_Agent-Workflow.md` recommend
+  `affected`/`explain` before edits, `rg` for callers and `query` only for reuse.
+  Re-run `hermes graphify setup` with the same inputs to refresh
+  `10_Agent-Workflow.md`.
+- README: Korean translation, agent workflow, `source_exclusions` example.
+- The guidance test no longer reads the machine's real destination binding.
+- Repository references renamed to `gary3207/00.Graphify`.
 
 ## License
 
